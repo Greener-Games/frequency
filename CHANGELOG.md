@@ -1,3 +1,9 @@
+# [1.1.0](https://github.com/Greener-Games/frequency/compare/v1.0.0...v1.1.0) (2026-12-25)
+
+### Features
+
+- remove custom cards from game setup ([811f69a](https://github.com/Greener-Games/frequency/commit/811f69ab984983cf11d991f2ab2d554e7ffcafbf))
+
 # 1.0.0 (2026-12-25)
 
 ### Features
