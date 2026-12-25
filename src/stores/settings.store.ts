@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
-import type { GameMode, MatchConfig, Player, SpectrumCard, TeamId, TeamRecord } from '@/types/game';
+import type { GameMode, MatchConfig, Player, TeamId, TeamRecord } from '@/types/game';
 import { CARD_PACKS, PACK_IDS } from '@/data/packs';
 import { isRecord, loadJson, saveJson } from '@/services/storage.service';
 import { shuffle } from '@/utils/shuffle';
@@ -24,7 +24,6 @@ interface SavedSettings {
   psychicWritesCards: boolean;
   startingTeam: TeamId | 'random';
   packIds: string[];
-  customCards: SpectrumCard[];
   soundOn: boolean;
 }
 
@@ -34,7 +33,6 @@ function isSavedSettings(value: unknown): value is SavedSettings {
     value.version === STORAGE_VERSION &&
     Array.isArray(value.players) &&
     Array.isArray(value.packIds) &&
-    Array.isArray(value.customCards) &&
     isRecord(value.teamNames)
   );
 }
@@ -55,13 +53,11 @@ export const useSettingsStore = defineStore('settings', () => {
     saved?.packIds.filter((id) => PACK_IDS.includes(id)) ??
       PACK_IDS.filter((id) => id !== 'surreal'),
   );
-  const customCards = ref<SpectrumCard[]>(saved?.customCards ?? []);
   const soundOn = ref(saved?.soundOn ?? true);
 
-  const deck = computed(() => [
-    ...CARD_PACKS.filter((pack) => packIds.value.includes(pack.id)).flatMap((pack) => pack.cards),
-    ...customCards.value,
-  ]);
+  const deck = computed(() =>
+    CARD_PACKS.filter((pack) => packIds.value.includes(pack.id)).flatMap((pack) => pack.cards),
+  );
 
   /** Says what still needs fixing before a game can start, or null when it's ready. */
   const problem = computed<string | null>(() => {
@@ -81,7 +77,7 @@ export const useSettingsStore = defineStore('settings', () => {
       }
     }
     if (!psychicWritesCards.value && deck.value.length === 0) {
-      return 'Pick at least one card pack, or add your own cards.';
+      return 'Pick at least one card pack.';
     }
     return null;
   });
@@ -137,19 +133,6 @@ export const useSettingsStore = defineStore('settings', () => {
     }));
   }
 
-  /** Adds one of the group's own cards. Returns an error message, or null on success. */
-  function addCustomCard(left: string, right: string): string | null {
-    const card = { left: left.trim(), right: right.trim() };
-    if (!card.left || !card.right) return 'Fill in both ends of the card.';
-    customCards.value.push(card);
-    return null;
-  }
-
-  /** Removes one of the group's own cards. */
-  function removeCustomCard(index: number): void {
-    customCards.value.splice(index, 1);
-  }
-
   /** Freezes the current choices into the config for one match. */
   function buildConfig(): MatchConfig {
     const coin: TeamId = Math.random() < 0.5 ? 'a' : 'b';
@@ -177,7 +160,6 @@ export const useSettingsStore = defineStore('settings', () => {
     psychicWritesCards: psychicWritesCards.value,
     startingTeam: startingTeam.value,
     packIds: packIds.value,
-    customCards: customCards.value,
     soundOn: soundOn.value,
   }));
   watch(snapshot, (value) => saveJson(STORAGE_KEY, value), { deep: true });
@@ -192,7 +174,6 @@ export const useSettingsStore = defineStore('settings', () => {
     psychicWritesCards,
     startingTeam,
     packIds,
-    customCards,
     soundOn,
     deck,
     problem,
@@ -203,8 +184,6 @@ export const useSettingsStore = defineStore('settings', () => {
     removePlayer,
     switchTeam,
     shuffleTeams,
-    addCustomCard,
-    removeCustomCard,
     buildConfig,
   };
 });

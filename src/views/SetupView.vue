@@ -15,7 +15,6 @@
 
       <div class="space-y-8">
         <PackPicker />
-        <CustomCards />
 
         <section aria-labelledby="length-title" class="space-y-5">
           <h2 id="length-title">House rules</h2>
@@ -60,7 +59,6 @@
   import { useRouter } from 'vue-router';
   import ChoiceGroup from '@/components/base/ChoiceGroup.vue';
   import ToggleRow from '@/components/base/ToggleRow.vue';
-  import CustomCards from '@/components/setup/CustomCards.vue';
   import PackPicker from '@/components/setup/PackPicker.vue';
   import RosterEditor from '@/components/setup/RosterEditor.vue';
   import { useScreenHeading } from '@/composables/useScreenHeading';
