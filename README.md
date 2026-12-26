@@ -62,8 +62,6 @@ Add an entry to `CARD_PACKS` in `src/data/packs.ts`. It appears on the setup scr
 
 ## Deployment
 
-Pushing to `main` runs the tests and health check, then semantic-release. If the commits contain a `feat:` or `fix:`, that publishes a new version and deploys it to GitHub Pages.
+Hosted on Netlify at [greener-games-frequency.netlify.app](https://greener-games-frequency.netlify.app). `netlify.toml` holds the build settings, the history-mode rewrite and the cache headers. Netlify runs the unit tests before each build, so a failing test never goes live.
 
-In the repo, set **Settings > Pages > Source** to **GitHub Actions** once, before the first deploy.
-
-The app uses history-mode routing. The Pages action handles that by copying `index.html` to `404.html`; any other host needs a rule that serves `index.html` for unknown paths. Set `BASE_PATH` (for example `/frequency`) when building for a sub-path.
+Versioning is separate: GitHub Actions runs the full checks on `main`, and semantic-release publishes a version when the commits contain a `feat:` or `fix:`.

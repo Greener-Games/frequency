@@ -9,8 +9,6 @@ import deterministicPort from '@greener-games/vite-deterministic-port';
 import screenSize from '@greener-games/vite-screen-size';
 
 export default defineConfig({
-  // GitHub Pages serves the app from a sub-path. Everywhere else BASE_PATH is unset and this is "/".
-  base: `${process.env.BASE_PATH ?? ''}/`,
   plugins: [
     vue(),
     tailwindcss(),
